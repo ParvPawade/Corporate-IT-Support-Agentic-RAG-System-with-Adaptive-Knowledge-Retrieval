@@ -6,23 +6,30 @@ from langgraph.graph import StateGraph, START, END
 from app.core.config import get_settings
 from app.rag.state import AgentState, RouteDecision, EvidenceGrade
 from app.rag.vectorstore import get_retriever
+from langchain_google_genai import ChatGoogleGenerativeAI
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
 
-_llm = None
+_llm = ChatGoogleGenerativeAI(
+    model=settings.gemini_model,
+    temperature=0,
+    google_api_key=settings.gemini_api_key,
+)
 _web_search = None
 
 def llm():
     global _llm
     if _llm is None:
-        if not settings.openai_api_key:
-            raise RuntimeError("OPENAI_API_KEY is missing")
-        _llm = ChatOpenAI(
-            model=settings.openai_model,
+        if not settings.gemini_api_key:
+            raise RuntimeError("GEMINI_API_KEY is missing")
+
+        _llm = ChatGoogleGenerativeAI(
+            model=settings.gemini_model,
             temperature=0,
-            api_key=settings.openai_api_key,
+            api_key=settings.gemini_api_key,
         )
+
     return _llm
 
 def web_search_tool():

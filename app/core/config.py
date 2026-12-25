@@ -7,12 +7,13 @@ BASE_DIR = Path(__file__).resolve().parents[2]
 class Settings(BaseSettings):
     app_name: str = "IT Support Agentic RAG"
     app_env: str = "development"
-    openai_api_key: str = ""
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-3.5-flash-lite"
     tavily_api_key: str = ""
     pinecone_api_key: str = ""
-    pinecone_index_name: str = "IT-Support_RAG"
+    pinecone_index_name: str = "it-support-rag"
     pinecone_namespace: str = "IT-Kb"
-    embedding_model: str = "text-embedding-3-small"
+    embedding_model: str = "gemini-embedding-001"
     openai_model: str = "gpt-4o-mini"
     top_k: int = 4
     max_retries: int = 1

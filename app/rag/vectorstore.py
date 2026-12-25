@@ -1,6 +1,6 @@
 import time
 from pinecone import Pinecone , ServerlessSpec
-from langchain_openai import OpenAIEmbeddings
+from langchain_google_genai import GoogleGenerativeAIEmbeddings
 from langchain_pinecone import PineconeVectorStore
 from app.core.config import get_settings
 
@@ -12,10 +12,7 @@ _vectorstore = None
 
 
 EMBEDDING_DIMENSIONS = {
-    "text-embedding-3-small": 1536,
-    "text-embedding-3-large": 3072,
-    "text-embedding-ada-002": 1536,
-    "all-minilm-l6-v2": 384,
+    "gemini-embedding-001": 1536,
 }
 
 
@@ -46,13 +43,17 @@ def get_embedding_dimension(model_name: str | None = None) -> int:
 
 def get_embeddings():
     global _embeddings
+
     if _embeddings is None:
-        if not settings.openai_api_key:
-            raise RuntimeError("OPENAI_API_KEY is missing")
-        _embeddings = OpenAIEmbeddings(
+        if not settings.gemini_api_key:
+            raise RuntimeError("GEMINI_API_KEY is missing")
+
+        _embeddings = GoogleGenerativeAIEmbeddings(
             model=settings.embedding_model,
-            api_key=settings.openai_api_key,
+            google_api_key=settings.gemini_api_key,
+            output_dimensionality=1536,
         )
+
     return _embeddings
 
 
@@ -83,7 +84,7 @@ def ensure_index():
             dimension=desired_dimension,
             metric="cosine",
             spec=ServerlessSpec(cloud="aws", region="us-east-1"),
-        )
+        )   
         while not pc.describe_index(settings.pinecone_index_name).status["ready"]:
             time.sleep(1)
 
